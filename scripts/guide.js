@@ -179,11 +179,11 @@ ${Object.values(AGENTS).map(a => `<h3>${AGENT_EN[a.id][0]} Agent${AGENT_EN[a.id]
 </section>
 
 <section><h2>Build your own agent</h2>
-<p>Example: a <b>Points Agent</b> that says how many loyalty points each customer has. You change only two files.</p>
+<p>Example: a <b>Points Agent</b> that says how many loyalty points each customer has. You change only two files. Keep the text inside the quotes in Hinglish: the AI reads it, and this small model works more reliably when it matches the rest of the app.</p>
 <h3>Step 1: Write the tool</h3>
 <p>In <code>src/tools.js</code>, right below <code>export const TOOLS = {</code>:</p>
 ${code(`  points_report: {
-    description: 'Loyalty points of all customers, highest first.',
+    description: 'Customers ke loyalty points, sabse zyada pehle.',
     input: obj(),
     run: ({ db }) => db.all('SELECT name, points FROM customers WHERE points > 0 ORDER BY points DESC')
   },`)}
@@ -191,10 +191,11 @@ ${code(`  points_report: {
 <p>In <code>src/agents.js</code>, right below <code>export const AGENTS = {</code>:</p>
 ${code(`  points: {
     id: 'points', name: 'Points Agent', short: 'Loyalty points',
-    route: 'how many loyalty points a customer has',
+    route: 'kis customer ke kitne loyalty points hain',
     tools: ['points_report'],
-    prompt: 'You are the Points Agent. When asked about points, run points_report.'
+    prompt: 'Tum Points Agent ho. Points poochhe to points_report chalao.'
   },`)}
+<p><code>route</code> means "how many loyalty points each customer has". <code>prompt</code> means "You are the Points Agent. If asked about points, run points_report."</p>
 <h3>Step 3: Run it</h3>
 <p>Stop the app, run <code>npm start</code>, and ask "sabse zyada loyalty points kiske hain?" (who has the most loyalty points?). The Supervisor reads <code>route</code> and sends the question to this agent, which also appears on screen by itself.</p>
 <h3>5 rules for a good agent</h3>

@@ -36,7 +36,8 @@ export const ollama = {
       const choice = { type: 'object', properties: { tool: { type: 'string', enum: [...tools.map(t => t.name), 'none'] }, args: { type: 'object' }, reply: { type: 'string' } }, required: ['tool', 'args', 'reply'] };
       const list = tools.map(t => `${t.name}: ${t.description} args: ${JSON.stringify(t.input.properties)}`).join('\n');
       out = await ask({ format: choice }, `\n\nTools:\n${list}\n\nJSON do: tool ka naam aur args. Tool ki zaroorat na ho to tool "none" aur jawab reply mein.`);
-      const pick = JSON.parse(out.message.content);
+      let pick;
+      try { pick = JSON.parse(out.message.content); } catch { return { text: '', calls: [] }; }
       return pick.tool === 'none' ? { text: pick.reply.trim(), calls: [] } : { text: '', calls: [{ id: 'c0', name: pick.tool, args: pick.args }] };
     }
     return {
