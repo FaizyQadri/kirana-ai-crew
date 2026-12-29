@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirana AI Crew</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Apna Kirana</h1>
+  <nav id="tabs" role="tablist" aria-label="Dukaan"></nav>
+  <label class="brain"><span>Dimaag</span><select id="brain"></select></label>
+  <button id="reset" class="quiet">Naya demo</button>
+</header>
+<main>
+  <section id="view" role="tabpanel" aria-live="off"></section>
+  <aside aria-label="AI crew">
+    <div id="crew"></div>
+    <div id="approvals"></div>
+    <div id="log" aria-live="polite"></div>
+    <div id="chips"></div>
+    <form id="form">
+      <label class="sr" for="text">Crew ko bolo</label>
+      <input id="text" autocomplete="off" maxlength="1000" placeholder="Jaise: 2 doodh aur 1 bread, UPI">
+      <button type="button" id="mic" class="quiet" hidden>Bolo</button>
+      <button id="send">Bhejo</button>
+    </form>
+  </aside>
+</main>
+<dialog id="pin">
+  <form method="dialog">
+    <h2>Manager PIN</h2>
+    <p id="pinwhy"></p>
+    <label class="sr" for="pinbox">PIN</label>
+    <input id="pinbox" type="password" inputmode="numeric" autocomplete="off">
+    <p id="pinerr" class="bad" role="alert"></p>
+    <div class="row"><button value="cancel" class="quiet" formnovalidate>Rehne do</button><button value="ok">Aage badho</button></div>
+  </form>
+</dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
