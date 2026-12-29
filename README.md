@@ -1,72 +1,72 @@
 # Kirana AI Crew
 
-Kirana dukaan ka POS jise AI agents ki team chalati hai. **Poora free:** AI model aapke laptop par chalta hai, koi API key ya payment nahi.
+A point-of-sale system for a kirana (neighbourhood grocery) store, run by a team of AI agents. **It is free:** the AI model runs on your laptop, with no API key and no payment.
 
-Cashier Hinglish mein bolta hai: "2 doodh aur 1 bread, Ayesha ke naam, UPI". Supervisor sahi agent ko kaam deta hai, agent tools chalata hai, aur **paise, udhaar, bade discount, supplier order aur message insaan ke approve karne par hi hote hain.**
+The cashier speaks Hinglish: "2 doodh aur 1 bread, Ayesha ke naam, UPI" (2 milk and 1 bread for Ayesha, paid by UPI). The Supervisor passes the work to the right agent, and the agent runs tools. **Payments, credit, large discounts, supplier orders and messages go through only after a person approves them.**
 
 ![Counter screen](docs/screen-counter.jpg)
 
-Poori guide, demo script aur sample data: [docs/Kirana-AI-Crew-Guide.pdf](docs/Kirana-AI-Crew-Guide.pdf)
+Full guide, demo script and sample data: [docs/Kirana-AI-Crew-Guide.pdf](docs/Kirana-AI-Crew-Guide.pdf)
 
-## Chalana
+## Run it
 
-[Node.js 24](https://nodejs.org) aur [Ollama](https://ollama.com) chahiye.
+You need [Node.js 24](https://nodejs.org) and [Ollama](https://ollama.com), with Ollama running.
 
 ```bash
 ollama pull qwen3.5:4b
 npm start
 ```
 
-http://localhost:4100 kholo. Demo manager PIN: `9999`. `npm install` ki zaroorat nahi, project mein koi dependency nahi hai.
+Open http://localhost:4100. The demo manager PIN is `9999`. There is no `npm install` step, because the project has no dependencies.
 
-Ollama band ho to app "Offline rules" par chalta hai. Woh AI nahi hai, sirf likhe hue rules hain, aur screen par saaf likha aata hai.
+If Ollama is off, the app falls back to "Offline rules". That mode is not AI, only fixed rules, and the screen says so.
 
 ## Pipeline
 
 ```mermaid
 flowchart LR
   U[Cashier] --> S[Supervisor]
-  S --> B[Billing] & I[Stock] & K[Khata] & P[Support] & H[Hisaab] & O[Offer]
-  B & I & K & P & H & O --> T[Tools aur limits]
-  T -->|chhota kaam| DB[(SQLite)]
-  T -->|paisa ya message| A{Insaan approve kare}
+  S --> B[Billing] & I[Stock] & K[Khata: credit] & P[Support] & H[Hisaab: sales] & O[Offer]
+  B & I & K & P & H & O --> T[Tools and limits]
+  T -->|small action| DB[(SQLite)]
+  T -->|money or message| A{A person approves}
   A --> DB
 ```
 
-**Din band karo:** Hisaab, Stock, Khata aur Offer agent baari baari chalte hain, har ek pichhle agent ki baat padhta hai, phir report banti hai: number code likhta hai, Supervisor chunta hai ki kal sabse pehle kya karna hai. `DAY_CLOSE_AT=21:30` se roz apne aap.
+**Day close ("Din band karo"):** the Sales, Stock, Khata and Offer agents run in turn, each reading what the earlier ones reported. Code writes the numbers in the final report, and the Supervisor picks what to do first tomorrow. Set `DAY_CLOSE_AT=21:30` to run it every day.
 
-| File | Kaam |
+| File | Purpose |
 | --- | --- |
 | `src/crew.js` | Supervisor, agent loop, fact guard, day close |
-| `src/agents.js` | Har agent ka role aur uske tools |
+| `src/agents.js` | Each agent's role and tools |
 | `src/tools.js` | Tools, limits, policy |
-| `src/approvals.js` | Approval aur uske baad ka asli kaam |
+| `src/approvals.js` | Approvals and the actions that follow them |
 | `src/brains/` | Ollama, OpenAI-compatible cloud, offline rules |
 | `src/server.js` | API, PIN, security |
 | `public/` | POS screen |
 
-## Suraksha
+## Safety
 
-- Limits code mein hain, prompt mein nahi. AI unhe paar nahi kar sakta.
-- Har agent sirf apne tools chala sakta hai.
-- Bill badla to purana approval bekaar. Ek approval ek hi baar chalta hai.
-- Fact guard: jawab ka ₹ amount kisi tool result mein na ho to agent se theek karwata hai.
-- Manager PIN kabhi AI ko nahi jaata. 5 galat PIN par ek minute lock.
-- Har tool call aur approval audit log mein.
+- Limits are in code, not in the prompt, so the AI cannot go past them.
+- Each agent can run only its own tools.
+- If the bill changes, its old approval stops working. Each approval works once.
+- Fact guard: if a reply has a ₹ amount that no tool returned, the agent is asked to correct it.
+- The manager PIN is never sent to the AI. Five wrong PINs lock it for one minute.
+- Every tool call and approval is in the audit log.
 
-## Jaanch
+## Tests
 
 ```bash
 npm test
 npm run eval
 ```
 
-`npm test` AI ke bina code jaanchta hai. `npm run eval` asli AI se 22 kaam karwa kar database ka natija dekhta hai.
+`npm test` checks the code without AI. `npm run eval` gives the real AI 22 tasks and checks the result in the database.
 
 ## Cloud AI (optional)
 
-`.env.example` ko `.env` banao aur `CLOUD_BASE_URL`, `CLOUD_API_KEY`, `CLOUD_MODEL` bharo. Koi bhi OpenAI-compatible service chalegi. Tab customer ka data us service ko jaata hai, aur free limit unki hoti hai.
+Copy `.env.example` to `.env` and fill in `CLOUD_BASE_URL`, `CLOUD_API_KEY` and `CLOUD_MODEL` for an OpenAI-compatible service. This option has not been tested with a real key. Customer data then goes to that service, and its free limits apply.
 
-## Had
+## Limits
 
-Yeh demo hai, certified billing software nahi. Payment aur WhatsApp nakli hain, GST rate sample hain, aur app sirf `localhost` par khulta hai. Asli dukaan ke liye login, HTTPS, backup aur CA se GST ki jaanch zaroori hai.
+This is a demo, not certified billing software. Payments and WhatsApp are simulated, GST rates are samples, and the app opens only on `localhost`. A real shop needs logins, HTTPS, backups and an accountant's check of GST.
